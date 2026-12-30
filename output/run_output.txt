@@ -1,0 +1,111 @@
+================================================================================
+  INT1405 - HỆ THỐNG PHÂN TÁN | BÀI LAB 03
+  MÔ PHỎNG ĐỒNG HỒ LOGIC: LAMPORT CLOCK & VECTOR CLOCK
+  Kiến trúc: 3 Threads (P0, P1, P2) | Giao tiếp: Message Queues (No Shared Memory)
+================================================================================
+
+
+================================================================================
+KỊCH BẢN S1: Sự kiện cục bộ độc lập (Rule 1 & Tính đồng thời)
+================================================================================
+--- [S1] TIẾN TRÌNH THỰC THI SỰ KIỆN NỘI BỘ THUẦN TÚY (RULE 1) ---
+[P0] LOCAL EVENT    | Lamport:  1 | Vector: [1, 0, 0]
+[P0] LOCAL EVENT    | Lamport:  2 | Vector: [2, 0, 0]
+[P0] LOCAL EVENT    | Lamport:  3 | Vector: [3, 0, 0]
+[P1] LOCAL EVENT    | Lamport:  1 | Vector: [0, 1, 0]
+[P1] LOCAL EVENT    | Lamport:  2 | Vector: [0, 2, 0]
+[P2] LOCAL EVENT    | Lamport:  1 | Vector: [0, 0, 1]
+  [CHECK PASS] MUST   Lamport Clock của P0 tăng đúng số sự kiện (L0 = 3)
+  [CHECK PASS] MUST   Vector Clock P0 chỉ tăng tại entry 0: [3, 0, 0]
+  [CHECK PASS] MUST   Vector Clock P1 chỉ tăng tại entry 1: [0, 2, 0]
+  [CHECK PASS] MUST   Vector Clock P2 chỉ tăng tại entry 2: [0, 0, 1]
+  [CHECK PASS] MUST   Sự kiện giữa P0 và P1 là đồng thời (P0 || P1)
+  [CHECK PASS] NEVER  P0 <= P1 khi cả hai chỉ chạy tác vụ nội bộ độc lập
+  [CHECK PASS] NEVER  P1 <= P0 khi cả hai chỉ chạy tác vụ nội bộ độc lập
+
+================================================================================
+KỊCH BẢN S2: Gửi nhận thông điệp trực tiếp & Bước nhảy Lamport (Rules 2 & 3)
+================================================================================
+
+--- [S2] GỬI NHẬN THÔNG ĐIỆP TRỰC TIẾP & BƯỚC NHẢY ĐỒNG HỒ (RULES 2 & 3) ---
+[P0] LOCAL EVENT    | Lamport:  1 | Vector: [1, 0, 0]
+[P0] LOCAL EVENT    | Lamport:  2 | Vector: [2, 0, 0]
+[P0] LOCAL EVENT    | Lamport:  3 | Vector: [3, 0, 0]
+[P0] LOCAL EVENT    | Lamport:  4 | Vector: [4, 0, 0]
+[P1] LOCAL EVENT    | Lamport:  1 | Vector: [0, 1, 0]
+[P0] SEND MSG to P1| Lamport:  5 | Vector: [5, 0, 0]
+[P1] RECV MSG fr P0| Lamport:  6 | Vector: [5, 2, 0]
+[P1] ⚠ CONFLICT DETECTED with P0! Vector [0, 1, 0] || [5, 0, 0]
+  [CHECK PASS] MUST   P0 tăng đồng hồ trước khi gửi: L0=5, VC=[5, 0, 0]
+  [CHECK PASS] MUST   P1 nhảy vọt Lamport: L1 = max(1, 5) + 1 = 6
+  [CHECK PASS] MUST   P1 merge Vector Clock đúng: max([0,1,0], [5,0,0]) + entry[1] -> [5, 2, 0]
+  [CHECK PASS] MUST   Quan hệ nhân quả nghiêm ngặt: send_event < recv_event
+  [CHECK PASS] NEVER  Lamport tại P1 không tăng hoặc nhỏ hơn sender (L_recv <= L_send)
+  [CHECK PASS] NEVER  P1 không nhận thức được tiến trình của P0 (VC1[0] == 0)
+
+================================================================================
+KỊCH BẢN S3: Tái hiện Trace mẫu Slide 53 & Phát hiện xung đột tự động
+================================================================================
+
+--- [S3] TÁI HIỆN TRACE BÀI GIẢNG SLIDE 53 & TỰ ĐỘNG PHÁT HIỆN CONFLICT ---
+[P0] LOCAL EVENT    | Lamport:  1 | Vector: [1, 0, 0]
+  [CHECK PASS] MUST   P0 Local Event: Lamport = 1, Vector = [1, 0, 0]
+[P0] SEND MSG to P1| Lamport:  2 | Vector: [2, 0, 0]
+  [CHECK PASS] MUST   P0 Send Msg: Lamport = 2, Vector = [2, 0, 0]
+[P1] RECV MSG fr P0| Lamport:  3 | Vector: [2, 1, 0]
+  [CHECK PASS] MUST   P1 Recv Msg: Lamport = 3, Vector = [2, 1, 0]
+[P2] LOCAL EVENT    | Lamport:  1 | Vector: [0, 0, 1]
+  [CHECK PASS] MUST   P2 Local Event: Lamport = 1, Vector = [0, 0, 1]
+[P2] ⚠ CONFLICT DETECTED with P1! Vector [0, 0, 1] || [2, 1, 0]
+  [CHECK PASS] MUST   Phát hiện xung đột đồng thời Vector [0, 0, 1] || [2, 1, 0]
+  [CHECK PASS] MUST   Lamport gán thứ tự sai lầm (L(P2) < L(P1)) trong khi thực tế chúng Concurrent
+  [CHECK PASS] NEVER  Nhầm lẫn giữa đồng thời (concurrent) và có quan hệ nhân quả (causally related)
+
+================================================================================
+KỊCH BẢN S4: Lan truyền nhân quả bắc cầu (P0 -> P1 -> P2)
+================================================================================
+
+--- [S4] LAN TRUYỀN NHÂN QUẢ BẮC CẦU (TRANSITIVE CAUSALITY P0 -> P1 -> P2) ---
+[P0] LOCAL EVENT    | Lamport:  1 | Vector: [1, 0, 0]
+[P0] SEND MSG to P1| Lamport:  2 | Vector: [2, 0, 0]
+[P1] RECV MSG fr P0| Lamport:  3 | Vector: [2, 1, 0]
+[P1] LOCAL EVENT    | Lamport:  4 | Vector: [2, 2, 0]
+[P1] SEND MSG to P2| Lamport:  5 | Vector: [2, 3, 0]
+[P2] RECV MSG fr P1| Lamport:  6 | Vector: [2, 3, 1]
+  [CHECK PASS] MUST   P2 nhận biết được sự kiện của P0 gián tiếp qua P1 (VC2[0] = 2)
+  [CHECK PASS] MUST   P2 nhận biết được sự kiện của P1 (VC2[1] = 3)
+  [CHECK PASS] MUST   Bắc cầu toán học: e_p0 < e_p1
+  [CHECK PASS] MUST   Bắc cầu toán học: e_p1 < e_p2
+  [CHECK PASS] MUST   Bắc cầu toán học: e_p0 < e_p2 (không trực tiếp giao tiếp)
+  [CHECK PASS] NEVER  P2 và P0 bị đánh giá là Concurrent khi đã có đường truyền bắc cầu
+
+================================================================================
+KỊCH BẢN S5: Kiểm thử đơn vị các toán tử Vector Clock & Deep Copy
+================================================================================
+
+--- [S5] KIỂM THỬ ĐƠN VỊ CÁC TOÁN TỬ SO SÁNH VECTOR CLOCK (UNIT TESTS) ---
+  [CHECK PASS] MUST   Tính phản xạ: [2, 3, 1] <= [2, 3, 1]
+  [CHECK PASS] NEVER  Toán tử strict less than vi phạm với chính nó: [2, 3, 1] < [2, 3, 1]
+  [CHECK PASS] MUST   Causal precedence: [1, 2, 1] < [2, 2, 1]
+  [CHECK PASS] NEVER  Đảo chiều so sánh: [2, 2, 1] <= [1, 2, 1]
+  [CHECK PASS] MUST   Tính đối xứng: v_d || v_e
+  [CHECK PASS] MUST   Tính đối xứng: v_e || v_d
+  [CHECK PASS] MUST   Message bảo vệ vector clock bằng Deep Copy (không bị ảnh hưởng bởi đột biến sau gửi)
+  [CHECK PASS] NEVER  Message bị rò rỉ bộ nhớ dùng chung (Shared Memory Leak)
+
+================================================================================
+TỔNG KẾT KẾT QUẢ KIỂM THỬ TỰ ĐỘNG (Thời gian chạy: 0.001s)
+================================================================================
+Kịch bản   Tên kịch bản                                       Kết quả           
+--------------------------------------------------------------------------------
+S1         Sự kiện cục bộ độc lập (Rule 1 & Tính đồng thời)   PASSED (7/7)      
+S2         Gửi nhận thông điệp trực tiếp & Bước nhảy Lamport (Rules 2 & 3) PASSED (6/6)      
+S3         Tái hiện Trace mẫu Slide 53 & Phát hiện xung đột tự động PASSED (7/7)      
+S4         Lan truyền nhân quả bắc cầu (P0 -> P1 -> P2)       PASSED (6/6)      
+S5         Kiểm thử đơn vị các toán tử Vector Clock & Deep Copy PASSED (8/8)      
+--------------------------------------------------------------------------------
+Tổng số tiêu chí kiểm tra: 34
+Số tiêu chí đạt (PASS)  : 34
+Số tiêu chí lỗi (FAIL) : 0
+>>> KẾT LUẬN: TOÀN BỘ 100% TIÊU CHÍ ĐẶC TẢ ĐẠT YÊU CẦU CHẤM ĐIỂM! <<<
+================================================================================
