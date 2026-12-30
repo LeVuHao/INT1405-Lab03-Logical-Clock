@@ -58,5 +58,20 @@ javac -encoding UTF-8 LogicalClockSimulator.java && java LogicalClockSimulator
 ### 5. Ảnh chụp màn hình kết quả chạy chương trình
 ![Kết quả chạy chương trình Lab 03](screenshots/demo_output.png)
 
-- Log đầy đủ của lần chạy kiểm thử gần nhất được lưu tại: [`output/run_output.txt`](output/run_output.txt)
-- Báo cáo chi tiết định dạng Word đính kèm tại: [`docs/Bao_Cao_Lab3_Logical_Clock.docx`](docs/Bao_Cao_Lab3_Logical_Clock.docx)
+### 6. Báo cáo thiết kế, Phân tích kỹ thuật & Kết quả kiểm thử
+#### 6.1. Cơ chế cập nhật Lamport & Vector Clock
+- **Kiến trúc truyền thông điệp:** 3 worker thread `P0, P1, P2` chỉ giữ thanh ghi đồng hồ cục bộ và trao đổi bản sao timestamp qua `queue.Queue` (Python) / `LinkedBlockingQueue` (Java), hoàn toàn không dùng biến trạng thái dùng chung.
+- **Lamport Scalar Clock:** Sự kiện nội bộ/gửi tăng `L_i += 1`; sự kiện nhận tính `L_j = max(L_j, t_msg) + 1`. Chỉ đảm bảo chiều suy diễn một hướng: `a -> b => L(a) < L(b)`.
+- **Vector Clock (mảng 3 phần tử):** Khi nhận thông điệp, lấy `VC_j[k] = max(VC_j[k], VC_msg[k])` cho mọi `k`, sau đó tăng `VC_j[j] += 1`. Cho phép phân biệt chính xác quan hệ nhân quả (`VC(a) < VC(b)`) và hai sự kiện đồng thời (`VC(a) || VC(b)` khi tồn tại cả vị trí lớn hơn và nhỏ hơn).
+
+#### 6.2. Kết quả kiểm thử (`run_lab.py` & `test_lab.py`)
+| Kịch bản | Nội dung kiểm chứng | Kết quả |
+| :--- | :--- | :---: |
+| **S1** | Chuỗi nhân quả `P0 -> P1 -> P2` (Lamport & Vector) | `7/7 PASS` |
+| **S2** | Phát hiện xung đột đồng thời `P2 [0,0,1] \|\| P1 [2,1,0]` | `6/6 PASS` |
+| **S3** | Lamport `max(L_j, t)+1` khi tiến trình chậm nhận tin | `7/7 PASS` |
+| **S4** | Điểm mù Lamport (giá trị bằng nhau nhưng không có nhân quả) | `6/6 PASS` |
+| **S5** | Bảo toàn quy tắc truyền nhận không chia sẻ bộ nhớ (`5/5` unittest) | `8/8 PASS` |
+
+- Log đầy đủ của lần chạy kiểm thử gần nhất: [`output/run_output.txt`](output/run_output.txt)
+- Báo cáo chi tiết định dạng Word đính kèm: [`docs/Bao_Cao_Lab3_Logical_Clock.docx`](docs/Bao_Cao_Lab3_Logical_Clock.docx)
