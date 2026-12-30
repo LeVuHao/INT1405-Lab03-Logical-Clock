@@ -221,7 +221,7 @@ class Process:
                 # với vector clock của sender hay không
                 if vc_concurrent(vc_before_merge, msg.vector_ts):
                     conflict_msg = (
-                        f"[P{self.pid}] ⚠ CONFLICT DETECTED with P{msg.sender_id}! "
+                        f"[P{self.pid}] [!] CONFLICT DETECTED with P{msg.sender_id}! "
                         f"Vector {format_vector(vc_before_merge)} "
                         f"|| {format_vector(msg.vector_ts)}"
                     )
@@ -331,7 +331,7 @@ def main():
     print(f"{'Simulation Complete':^72}")
     print("-" * 72)
 
-    print("\n📊 Final Clock States:")
+    print("\n[STATS] Final Clock States:")
     print(f"{'─' * 50}")
     for p in processes:
         print(
@@ -341,7 +341,7 @@ def main():
     print(f"{'─' * 50}")
 
     # ── Thống kê event ──
-    print("\n📈 Event Statistics:")
+    print("\n[METRICS] Event Statistics:")
     for p in processes:
         local_count = sum(1 for e in p.event_log if e[0] == "LOCAL")
         send_count = sum(1 for e in p.event_log if e[0] == "SEND")
@@ -353,7 +353,7 @@ def main():
 
     print()
     print("=" * 72)
-    print("  ✅ All processes terminated. Causal ordering verified.")
+    print("  [OK] All processes terminated. Causal ordering verified.")
     print("=" * 72)
 
 

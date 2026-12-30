@@ -179,7 +179,7 @@ def scenario_s3(chk: Checker):
     is_conflict = vc_concurrent(p2.vector_clock, p1.vector_clock)
     if is_conflict:
         safe_print(
-            f"[P2] ⚠ CONFLICT DETECTED with P1! "
+            f"[P2] [!] CONFLICT DETECTED with P1! "
             f"Vector {format_vector(p2.vector_clock)} || {format_vector(p1.vector_clock)}"
         )
     chk.happens("Phát hiện xung đột đồng thời Vector [0, 0, 1] || [2, 1, 0]", is_conflict)

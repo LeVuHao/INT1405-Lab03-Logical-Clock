@@ -35,7 +35,7 @@ KỊCH BẢN S2: Gửi nhận thông điệp trực tiếp & Bước nhảy Lamp
 [P1] LOCAL EVENT    | Lamport:  1 | Vector: [0, 1, 0]
 [P0] SEND MSG to P1| Lamport:  5 | Vector: [5, 0, 0]
 [P1] RECV MSG fr P0| Lamport:  6 | Vector: [5, 2, 0]
-[P1] ⚠ CONFLICT DETECTED with P0! Vector [0, 1, 0] || [5, 0, 0]
+[P1] [!] CONFLICT DETECTED with P0! Vector [0, 1, 0] || [5, 0, 0]
   [CHECK PASS] MUST   P0 tăng đồng hồ trước khi gửi: L0=5, VC=[5, 0, 0]
   [CHECK PASS] MUST   P1 nhảy vọt Lamport: L1 = max(1, 5) + 1 = 6
   [CHECK PASS] MUST   P1 merge Vector Clock đúng: max([0,1,0], [5,0,0]) + entry[1] -> [5, 2, 0]
@@ -56,7 +56,7 @@ KỊCH BẢN S3: Tái hiện Trace mẫu Slide 53 & Phát hiện xung đột t�
   [CHECK PASS] MUST   P1 Recv Msg: Lamport = 3, Vector = [2, 1, 0]
 [P2] LOCAL EVENT    | Lamport:  1 | Vector: [0, 0, 1]
   [CHECK PASS] MUST   P2 Local Event: Lamport = 1, Vector = [0, 0, 1]
-[P2] ⚠ CONFLICT DETECTED with P1! Vector [0, 0, 1] || [2, 1, 0]
+[P2] [!] CONFLICT DETECTED with P1! Vector [0, 0, 1] || [2, 1, 0]
   [CHECK PASS] MUST   Phát hiện xung đột đồng thời Vector [0, 0, 1] || [2, 1, 0]
   [CHECK PASS] MUST   Lamport gán thứ tự sai lầm (L(P2) < L(P1)) trong khi thực tế chúng Concurrent
   [CHECK PASS] NEVER  Nhầm lẫn giữa đồng thời (concurrent) và có quan hệ nhân quả (causally related)
@@ -94,7 +94,7 @@ KỊCH BẢN S5: Kiểm thử đơn vị các toán tử Vector Clock & Deep Cop
   [CHECK PASS] NEVER  Message bị rò rỉ bộ nhớ dùng chung (Shared Memory Leak)
 
 ================================================================================
-TỔNG KẾT KẾT QUẢ KIỂM THỬ TỰ ĐỘNG (Thời gian chạy: 0.001s)
+TỔNG KẾT KẾT QUẢ KIỂM THỬ TỰ ĐỘNG (Thời gian chạy: 0.000s)
 ================================================================================
 Kịch bản   Tên kịch bản                                       Kết quả           
 --------------------------------------------------------------------------------

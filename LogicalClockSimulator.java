@@ -229,7 +229,7 @@ public class LogicalClockSimulator {
         // Bước 2 — INCREMENT: VC[pid] += 1
         // → Đánh dấu event nhận này là event MỚI
         //
-        // ⚠ PHẢI max() TRƯỚC rồi ++ SAU!
+        // [!] PHẢI max() TRƯỚC rồi ++ SAU!
         // Vì: merge trước = cập nhật kiến thức
         // ++ sau = ghi nhận event mới
         // Nếu đảo → timestamp sai → vi phạm nhân quả
